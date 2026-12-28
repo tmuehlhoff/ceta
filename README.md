@@ -67,7 +67,7 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 
 - **Hot water temperature:** rises from 26.2 to 42.2 °C while byte 8 is 2, then cools slowly.
 - **Hot water setpoint:** switches between fixed levels (17.5, 37.0, 60.0). Charging starts when it rises above the actual temperature.
-- **Boiler setpoint:** equals the flow setpoint. During a hot water charge it is the higher of the flow setpoint and
+- **Boiler setpoint:** equals the flow setpoint, but does not go below a minimum (40.5 °C in the example). During a hot water charge it is the higher of the flow setpoint and
   the hot water setpoint + 10 K, which is the factory setting of parameter 07:11.
 - **Byte 8 = 1:** the boiler and flow setpoints were stepped up together from 40.5 to 66.5 °C within a few frames, and the hot
   water setpoint was 62.5 °C. That fits someone setting the temperature by hand in manual mode.
