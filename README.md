@@ -29,7 +29,9 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 
 | Offset | Field | Status |
 |---|---|---|
-| 0-2 | Start marker `21 0a 0a` | confirmed |
+| 0 | Start marker `21` | confirmed |
+| 1 | Always `0a`, on the Theta the recipient's bus address (10 = main controller) | from the Theta project |
+| 2 | Always `0a`, on the Theta the sender's bus address | from the Theta project |
 | 3-4 | Message type `84 17` (the only type seen) | confirmed |
 | 5 | always 0 | unknown |
 | 6 | Payload length, 17. Frame = 7 header + payload + 2 CRC bytes | confirmed |
@@ -63,7 +65,8 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 - **Hot water temperature:** rises from 26.2 to 42.2 °C while byte 8 is 2, then cools slowly.
 - **Hot water setpoint:** switches between fixed levels (17.5, 37.0, 60.0). Charging starts when it rises above the actual temperature.
 - **Boiler setpoint:** follows the flow setpoint, but goes up to setpoint + 10 (60.0 -> 70.0) during a hot water charge.
-- **Byte 17 is not a burner mode.** It is the high byte of the boiler setpoint: 0, 1 and 2 are temperature ranges, 128 is `0x8000`.
+- **Burner cycles:** in about 119 recorded cycles the boiler temperature turned upwards roughly 4 to 6 K below the
+  boiler setpoint and peaked roughly 11 to 14 K above it (medians per recording, heating only). No other byte changes with the burner.
 
 ### Not in the frame
 
@@ -73,6 +76,6 @@ maximum outdoor temperatures. They appear on the display, but nothing in this br
 References
 ----------
 
-* Theta model, same frame format: https://github.com/phiresky/ebv-theta-to-mqtt
+* Theta model, same frame format but many message types: https://github.com/phiresky/ebv-theta-to-mqtt
 * Gamma model, different protocol: https://github.com/bogeyman/gamma/wiki and https://github.com/bogeyman/gallipoli
 * How to collect logs (German): https://github.com/bogeyman/gamma/wiki/Mitmachen
