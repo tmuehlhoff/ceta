@@ -79,6 +79,16 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 Burner status, starts and operating hours (04:03 to 04:05), pump states (06:01, 07:01), room setpoint (06:06) and the
 averaged, minimum and maximum outdoor temperatures (03:02 to 03:04).
 
+Hardware
+--------
+
+* Processor: ATmega649. It has a single hardware UART.
+* Four of the six unpopulated pads next to the processor lead to its JTAG pins (PF4 to PF7).
+* A second 6-pin position sits above the low-voltage terminals, with a socket fitted on some boards. Its function is
+  not known yet, a programming port (ISP) is likely.
+
+The board carries 230 V. Disconnect it from the mains before opening the case.
+
 Related EBV controllers
 -----------------------
 
