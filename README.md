@@ -83,6 +83,16 @@ Hardware
 --------
 
 * Processor: ATmega649. It has a single hardware UART.
+* Data connections on the low-voltage terminals, according to the manual:
+
+  | Terminals | Purpose | Error code if it fails |
+  |---|---|---|
+  | A, B | RS485 bus for networking several controllers, read by this project | 73-2, 73-6, 74-0 to 74-9 |
+  | OT (2) | OpenTherm heat source, used when 04:01 is 2 | 71-6 |
+  | RC (2) | CETA RC room unit | 72-6 |
+
+  Return temperature, modulation, water pressure and flue gas temperature (05:01 to 05:05) are only available with an
+  OpenTherm heat source, the room temperature (06:05) only with a CETA RC. The protocol on the RC terminals is not known yet.
 * Four of the six unpopulated pads next to the processor lead to its JTAG pins (PF4 to PF7).
 * A second 6-pin position sits above the low-voltage terminals, with a socket fitted on some boards. Its function is
   not known yet, a programming port (ISP) is likely.
