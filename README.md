@@ -23,7 +23,8 @@ Protocol
 --------
 
 9600 baud, 8N1. The controller sends one 26-byte frame about every 3 s without being asked.
-Checked against 26,871 recorded frames (January/February 2023) and live data (December 2026).
+Checked against 26,871 recorded frames (January/February 2023) and live data (December 2026, firmware 2.4).
+The controller shows its model and firmware version when it is switched on (`C 104`, `2.4`).
 
 All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000` means "no value".
 
