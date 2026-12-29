@@ -37,7 +37,7 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 | 6 | Payload length, 17. Frame = 7 header + payload + 2 CRC bytes | | confirmed |
 | 7 | 0 = normal, 2 = probably start-up protection (Anfahrschutz) while the boiler warms up | | seen once |
 | 8 | 0 = normal, 1 = probably manual mode (Handbetrieb), 2 = hot water charging including pump overrun | | 0 and 2 from behaviour, 1 seen once |
-| 9 | Always 1 | | unknown |
+| 9 | Hot water mode: 1 = automatic, 2 = heating, 3 = reduced, 4 = standby | parameter 07:04 | confirmed |
 | 10-11 | Hot water temperature, actual (sensor F2) | 07:02 | matches display |
 | 12-13 | Hot water setpoint | 07:03 | matches display |
 | 14-15 | Boiler temperature, actual (sensor F1) | 04:01 | matches display |
@@ -77,6 +77,11 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 - **Byte 7 = 2:** set when a heat request started with the boiler at 19 °C, and back to 0 when the boiler passed 40 °C. The
   hot water temperature began to rise only after that. It fits the start-up protection (04:06 = 36 °C plus 04:07 = 4 K), which
   blocks the heating circuit and hot water charging until the boiler is warm.
+- **Byte 9:** followed parameter 07:04 when it was set to 2, 3, 4 and back to 1. The hot water setpoint changed with it:
+  42 °C in mode 2, 19 °C in mode 3 and 5 °C (frost protection) in mode 4.
+- **Heating circuit mode (06:04):** has no byte of its own. While the circuit was switched off by it, the flow setpoint was 0
+  and the boiler setpoint `0x8000`.
+- **Room setpoint (06:02):** raising it from 20 to 22.5 °C raised the flow setpoint from 45.3 to 52.0 °C at 7 °C outdoors.
 - **Burner cycles:** the burner switches on at the boiler setpoint - 3 K and off at + 3 K (half of 04:04 = 6 K), but runs for at
   least 2 minutes (04:05). A start was observed at the controller when the boiler temperature had just fallen below that
   point. The temperature lags behind: in about 119 recorded cycles it turned upwards roughly 4 to 6 K below the setpoint and
@@ -85,7 +90,7 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 ### Not in the frame
 
 Burner status, starts and operating hours (04:03 to 04:05), pump states (06:01, 07:01), room setpoint (06:06) and the
-averaged, minimum and maximum outdoor temperatures (03:02 to 03:04).
+averaged, minimum and maximum outdoor temperatures (03:02 to 03:04). The heating circuit mode (06:04) is missing too.
 
 Hardware
 --------
