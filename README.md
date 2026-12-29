@@ -38,8 +38,8 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 | 7 | 0 = normal, 2 = probably start-up protection (Anfahrschutz) while the boiler warms up | | seen once |
 | 8 | 0 = normal, 1 = probably manual mode (Handbetrieb), 2 = hot water charging including pump overrun | | 0 and 2 from behaviour, 1 seen once |
 | 9 | Always 1 | | unknown |
-| 10-11 | Hot water temperature, actual (sensor F2) | 07:02 | from behaviour |
-| 12-13 | Hot water setpoint | 07:03 | from behaviour |
+| 10-11 | Hot water temperature, actual (sensor F2) | 07:02 | matches display |
+| 12-13 | Hot water setpoint | 07:03 | matches display |
 | 14-15 | Boiler temperature, actual (sensor F1) | 04:01 | matches display |
 | 16-17 | Boiler setpoint, `0x8000` when no heat is requested | 04:02 | matches display |
 | 18-19 | Always `0x8000`, probably an input that is not connected | | unknown |
@@ -66,16 +66,21 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 ### Evidence
 
 - **Hot water temperature:** rises from 26.2 to 42.2 °C while byte 8 is 2, then cools slowly.
-- **Hot water setpoint:** switches between fixed levels (17.5, 37.0, 60.0). Charging starts when it rises above the actual temperature.
-- **Boiler setpoint:** equals the flow setpoint, but does not go below a minimum (40.5 °C in the example). During a hot water charge it is the higher of the flow setpoint and
-  the hot water setpoint + 10 K, which is the factory setting of parameter 07:11.
+- **Hot water setpoint:** switches between fixed levels (17.5, 37.0, 60.0). Charging starts when it rises above the actual
+  temperature and ends about 2.5 K above the setpoint (half of 07:09, factory setting 5 K). Byte 8 stays 2 for another
+  5 minutes, the factory setting of the pump overrun (07:12).
+- **Boiler setpoint:** equals the flow setpoint, but does not go below a minimum. The 40.5 °C in the example is the minimum
+  temperature (04:02, 37.5 °C) plus half the burner hysteresis (04:04, 6 K). During a hot water charge it is the higher of the
+  flow setpoint and the hot water setpoint + 10 K, which is the factory setting of parameter 07:11.
 - **Byte 8 = 1:** the boiler and flow setpoints were stepped up together from 40.5 to 66.5 °C within a few frames, and the hot
   water setpoint was 62.5 °C. That fits someone setting the temperature by hand in manual mode.
 - **Byte 7 = 2:** set when a heat request started with the boiler at 19 °C, and back to 0 when the boiler passed 40 °C. The
-  hot water temperature began to rise only after that. It fits the start-up protection with factory settings (04:06 and 04:07,
-  36 °C + 4 K), which blocks the heating circuit and hot water charging until the boiler is warm.
-- **Burner cycles:** in about 119 recorded cycles the boiler temperature turned upwards roughly 4 to 6 K below the
-  boiler setpoint and peaked roughly 11 to 14 K above it (medians per recording, heating only). No status byte changes with the burner.
+  hot water temperature began to rise only after that. It fits the start-up protection (04:06 = 36 °C plus 04:07 = 4 K), which
+  blocks the heating circuit and hot water charging until the boiler is warm.
+- **Burner cycles:** the burner switches on at the boiler setpoint - 3 K and off at + 3 K (half of 04:04 = 6 K), but runs for at
+  least 2 minutes (04:05). A start was observed at the controller when the boiler temperature had just fallen below that
+  point. The temperature lags behind: in about 119 recorded cycles it turned upwards roughly 4 to 6 K below the setpoint and
+  peaked roughly 11 to 14 K above it (medians per recording, heating only). No status byte changes with the burner.
 
 ### Not in the frame
 
