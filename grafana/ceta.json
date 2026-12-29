@@ -16,13 +16,14 @@
       "id": 1,
       "type": "stat",
       "title": "Außentemperatur",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
+        "w": 4,
         "x": 0,
         "y": 0
       },
@@ -76,14 +77,15 @@
       "id": 2,
       "type": "stat",
       "title": "Kessel",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 5,
+        "w": 4,
+        "x": 4,
         "y": 0
       },
       "interval": "10s",
@@ -136,14 +138,15 @@
       "id": 3,
       "type": "stat",
       "title": "Warmwasser",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 10,
+        "w": 4,
+        "x": 8,
         "y": 0
       },
       "interval": "10s",
@@ -193,17 +196,18 @@
       ]
     },
     {
-      "id": 4,
+      "id": 11,
       "type": "stat",
-      "title": "Warmwasser-Status",
+      "title": "Brenner (geschätzt)",
+      "description": "Geschätzt aus Kesseltemperatur, Kessel-Sollwert und den Einstellungen 04:04 und 04:05. Der Regler sendet keinen Brennerstatus.",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 15,
+        "w": 4,
+        "x": 12,
         "y": 0
       },
       "interval": "10s",
@@ -232,14 +236,9 @@
                   "index": 0
                 },
                 "1": {
-                  "text": "Status 1 (unklar)",
-                  "color": "#9887ef",
+                  "text": "An",
+                  "color": "#e76624",
                   "index": 1
-                },
-                "2": {
-                  "text": "Ladung",
-                  "color": "#d28e05",
-                  "index": 2
                 }
               }
             }
@@ -267,8 +266,8 @@
           },
           "rawQuery": true,
           "resultFormat": "time_series",
-          "alias": "Warmwasser-Status",
-          "query": "SELECT last(\"hot_water_state\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
+          "alias": "Brenner (geschätzt)",
+          "query": "SELECT last(\"burner_estimate\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
         }
       ]
     },
@@ -276,6 +275,7 @@
       "id": 5,
       "type": "stat",
       "title": "Wärmeanforderung",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
@@ -283,7 +283,7 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 20,
+        "x": 16,
         "y": 0
       },
       "interval": "10s",
@@ -348,6 +348,371 @@
       ]
     },
     {
+      "id": 4,
+      "type": "stat",
+      "title": "Warmwasser-Status",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Aus",
+                  "color": "#5a5a5a",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Handbetrieb",
+                  "color": "#9887ef",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Ladung",
+                  "color": "#d28e05",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Warmwasser-Status",
+          "query": "SELECT last(\"hot_water_state\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Brennerstarts im Zeitraum (geschätzt)",
+      "description": "Geschätzt aus Kesseltemperatur, Kessel-Sollwert und den Einstellungen 04:04 und 04:05. Der Regler sendet keinen Brennerstatus.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 4
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Brennerstarts im Zeitraum (geschätzt)",
+          "query": "SELECT sum(\"d\") FROM (SELECT non_negative_difference(\"burner_estimate\") AS \"d\" FROM \"ceta\" WHERE $timeFilter)"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Brennerlaufzeit im Zeitraum (geschätzt)",
+      "description": "Geschätzt aus Kesseltemperatur, Kessel-Sollwert und den Einstellungen 04:04 und 04:05. Der Regler sendet keinen Brennerstatus.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 4
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Brennerlaufzeit im Zeitraum (geschätzt)",
+          "query": "SELECT integral(\"burner_estimate\", 1s) FROM \"ceta\" WHERE $timeFilter"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Betriebsart Warmwasser",
+      "description": "Einstellung 07:04",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 4
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Automatik",
+                  "color": "text",
+                  "index": 0
+                },
+                "2": {
+                  "text": "Heizen",
+                  "color": "text",
+                  "index": 1
+                },
+                "3": {
+                  "text": "Reduziert",
+                  "color": "text",
+                  "index": 2
+                },
+                "4": {
+                  "text": "Standby",
+                  "color": "text",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Betriebsart Warmwasser",
+          "query": "SELECT last(\"hot_water_mode\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Anfahrschutz",
+      "description": "Byte 7 des Telegramms, vermutlich Anfahrschutz (04:06, 04:07).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 4
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Aus",
+                  "color": "#5a5a5a",
+                  "index": 0
+                },
+                "2": {
+                  "text": "Aktiv",
+                  "color": "#338ced",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Anfahrschutz",
+          "query": "SELECT last(\"unknown_7\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
+        }
+      ]
+    },
+    {
       "id": 6,
       "type": "timeseries",
       "title": "Kessel und Heizkreis",
@@ -360,7 +725,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 8
       },
       "interval": "10s",
       "fieldConfig": {
@@ -505,6 +870,228 @@
       ]
     },
     {
+      "id": 16,
+      "type": "state-timeline",
+      "title": "Brenner (geschätzt)",
+      "description": "Geschätzt aus Kesseltemperatur, Kessel-Sollwert und den Einstellungen 04:04 und 04:05. Der Regler sendet keinen Brennerstatus.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Aus",
+                  "color": "#5a5a5a",
+                  "index": 0
+                },
+                "1": {
+                  "text": "An",
+                  "color": "#e76624",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5a5a5a"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": 60000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Brenner (geschätzt)",
+          "query": "SELECT max(\"burner_estimate\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(null)"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "state-timeline",
+      "title": "Wärmeanforderung",
+      "description": "Abgeleitet: Kessel-Sollwert vorhanden. Zeigt nicht, ob der Brenner gerade läuft.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Keine",
+                  "color": "#5a5a5a",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Ja",
+                  "color": "#338ced",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5a5a5a"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": 60000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Wärmeanforderung",
+          "query": "SELECT max(\"heat_demand\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(null)"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "state-timeline",
+      "title": "Anfahrschutz",
+      "description": "Byte 7 des Telegramms, vermutlich Anfahrschutz (04:06, 04:07): Heizkreis und Warmwasserladung warten, bis der Kessel warm ist.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ee9eigse028lcc"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "interval": "10s",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Aus",
+                  "color": "#5a5a5a",
+                  "index": 0
+                },
+                "2": {
+                  "text": "Aktiv",
+                  "color": "#338ced",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5a5a5a"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "spanNulls": 60000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ee9eigse028lcc"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "Anfahrschutz",
+          "query": "SELECT max(\"unknown_7\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(null)"
+        }
+      ]
+    },
+    {
       "id": 7,
       "type": "timeseries",
       "title": "Warmwasser",
@@ -517,7 +1104,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 30
       },
       "interval": "10s",
       "fieldConfig": {
@@ -625,7 +1212,7 @@
       "id": 8,
       "type": "state-timeline",
       "title": "Warmwasser-Status",
-      "description": "Byte 8 des Telegramms. Bedeutung von Status 1 ist noch unklar.",
+      "description": "Byte 8 des Telegramms.",
       "datasource": {
         "type": "influxdb",
         "uid": "ee9eigse028lcc"
@@ -634,7 +1221,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 38
       },
       "interval": "10s",
       "fieldConfig": {
@@ -649,7 +1236,7 @@
                   "index": 0
                 },
                 "1": {
-                  "text": "Status 1 (unklar)",
+                  "text": "Handbetrieb",
                   "color": "#9887ef",
                   "index": 1
                 },
@@ -701,80 +1288,6 @@
       ]
     },
     {
-      "id": 9,
-      "type": "state-timeline",
-      "title": "Wärmeanforderung",
-      "description": "Abgeleitet: Kessel-Sollwert vorhanden. Zeigt nicht, ob der Brenner gerade läuft.",
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ee9eigse028lcc"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 24,
-        "x": 0,
-        "y": 26
-      },
-      "interval": "10s",
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Keine",
-                  "color": "#5a5a5a",
-                  "index": 0
-                },
-                "1": {
-                  "text": "Ja",
-                  "color": "#338ced",
-                  "index": 1
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#5a5a5a"
-          },
-          "custom": {
-            "fillOpacity": 80,
-            "lineWidth": 0,
-            "spanNulls": 60000
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "mergeValues": true,
-        "showValue": "auto",
-        "rowHeight": 0.8,
-        "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "single"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ee9eigse028lcc"
-          },
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Wärmeanforderung",
-          "query": "SELECT max(\"heat_demand\") FROM \"ceta\" WHERE $timeFilter GROUP BY time($__interval) fill(null)"
-        }
-      ]
-    },
-    {
       "id": 10,
       "type": "timeseries",
       "title": "Außentemperatur",
@@ -787,7 +1300,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 42
       },
       "interval": "10s",
       "fieldConfig": {

@@ -24,6 +24,10 @@ QUIET = 1.0           # frames come every ~3 s, so a real gap is longer than thi
 STALL = 60            # no valid frame for this long: reopen the port
 NO_VALUE = -32768     # 0x8000: sensor missing / no setpoint
 
+# Burner estimate, set these to the controller's parameters
+BURNER_HYSTERESIS = 6.0     # K, 04:04
+BURNER_MIN_RUN = 120        # seconds, 04:05
+
 # offset in frame -> field name; all int16 little endian, 0.1 degC
 TEMPERATURES = {
     10: "hot_water_temp",
@@ -86,8 +90,32 @@ def decode(frame):
     fields["heat_demand"] = "%di" % ("boiler_setpoint" in fields)
     fields["unknown_7"] = "%di" % frame[7]
     fields["hot_water_state"] = "%di" % frame[8]
-    fields["unknown_9"] = "%di" % frame[9]
+    fields["hot_water_mode"] = "%di" % frame[9]
     return "ceta", fields
+
+
+class BurnerEstimate:
+    """The frame has no burner status, so apply the controller's own switching rule:
+    on at setpoint - hysteresis/2, off at setpoint + hysteresis/2 or without a setpoint,
+    but not before the minimum running time."""
+
+    def __init__(self):
+        self.on = None      # unknown until a switching point is reached
+        self.since = 0.0
+
+    def update(self, fields, now):
+        if "boiler_temp" not in fields:
+            self.on = None
+            return None
+        temp = float(fields["boiler_temp"])
+        setpoint = float(fields.get("boiler_setpoint", "-inf"))
+        if temp <= setpoint - BURNER_HYSTERESIS / 2:
+            if not self.on:
+                self.on, self.since = True, now
+        elif temp >= setpoint + BURNER_HYSTERESIS / 2:
+            if not self.on or now - self.since >= BURNER_MIN_RUN:
+                self.on = False
+        return self.on
 
 
 def to_line(measurement, fields, timestamp=None):
@@ -148,6 +176,7 @@ def main():
     # only a pipe signals "Telegraf is gone" through EOF
     stdin_fd = 0 if stat.S_ISFIFO(os.fstat(0).st_mode) else None
     last_time, last_state = 0.0, None
+    burner = BurnerEstimate()
     while True:
         fd = None
         try:
@@ -156,9 +185,12 @@ def main():
                 measurement, fields = decode(frame)
                 now = time.time()
                 if measurement == "ceta":
+                    burner_on = burner.update(fields, now)
+                    if burner_on is not None:
+                        fields["burner_estimate"] = "%di" % burner_on
                     state = [fields.get(k) for k in (
                         "hot_water_state", "hot_water_setpoint", "heat_demand",
-                        "unknown_7", "unknown_9")]
+                        "unknown_7", "hot_water_mode", "burner_estimate")]
                     if state == last_state and 0 <= now - last_time < INTERVAL - 1.5:
                         continue
                     last_time, last_state = now, state
