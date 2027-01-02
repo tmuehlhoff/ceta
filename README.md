@@ -36,7 +36,7 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
 | 3-4 | Message type `84 17` (the only type seen) | | confirmed |
 | 5 | Always 0 | | unknown |
 | 6 | Payload length, 17. Frame = 7 header + payload + 2 CRC bytes | | confirmed |
-| 7 | 0 = normal, 2 = probably start-up protection (Anfahrschutz) while the boiler warms up | | seen once |
+| 7 | 0 = normal, 2 = start-up protection (Anfahrschutz) while the boiler warms up | | from behaviour, every cold start |
 | 8 | 0 = normal, 1 = manual mode (Handbetrieb), 2 = hot water charging including pump overrun | | 1 confirmed, 0 and 2 from behaviour |
 | 9 | Hot water mode: 1 = automatic, 2 = heating, 3 = reduced, 4 = standby | parameter 07:04 | confirmed |
 | 10-11 | Hot water temperature, actual (sensor F2) | 07:02 | matches display |
@@ -75,8 +75,8 @@ All values are little endian. Temperatures are signed 16-bit in 0.1 °C. `0x8000
   flow setpoint and the hot water setpoint + 10 K, which is the factory setting of parameter 07:11.
 - **Byte 8 = 1:** set while the controller was in manual mode. The boiler and flow setpoints start at 40.5 °C and follow the
   + and - keys, the hot water setpoint is 62.5 °C.
-- **Byte 7 = 2:** set when a heat request started with the boiler at 19 °C, and back to 0 when the boiler passed 40 °C. The
-  hot water temperature began to rise only after that. It fits the start-up protection (04:06 = 36 °C plus 04:07 = 4 K), which
+- **Byte 7 = 2:** set when a heat request starts with a cold boiler (18 to 19 °C on four mornings), and back to 0 after 8 to 9
+  minutes, when the boiler passes 40 °C. It fits the start-up protection (04:06 = 36 °C plus 04:07 = 4 K), which
   blocks the heating circuit and hot water charging until the boiler is warm.
 - **Byte 9:** followed parameter 07:04 when it was set to 2, 3, 4 and back to 1. The hot water setpoint changed with it:
   42 °C in mode 2, 19 °C in mode 3 and 5 °C (frost protection) in mode 4.
